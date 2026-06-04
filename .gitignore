@@ -1,0 +1,21 @@
+# Secrets / local env
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Local data dirs (runtime)
+inbox/*
+backup/*
+!inbox/.gitkeep
+!backup/.gitkeep
+
+# Misc / junk
+=*
+.DS_Store
+*.log

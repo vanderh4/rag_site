@@ -1,0 +1,123 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: raguser
+      POSTGRES_PASSWORD: ragpassword
+      POSTGRES_DB: ragdb
+    # Exposed to localhost only — required for local ingest.py runs
+    ports:
+      - target: 5432
+        published: 5432
+        host_ip: "127.0.0.1"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raguser -d ragdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+    # Hardening
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - target: 11434
+        published: 11435
+        host_ip: "127.0.0.1"
+    volumes:
+      # Reutiliza os modelos já baixados no host — evita baixar novamente
+      - ~/.ollama:/root/.ollama
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 30s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama-init:
+    image: ollama/ollama:latest
+    volumes:
+      - ~/.ollama:/root/.ollama
+    networks:
+      - backend
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama pull nomic-embed-text
+        ollama pull gemma4:e2b
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    restart: "no"
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      # Override para usar os nomes dos serviços internos
+      DB_URL: postgresql+psycopg://raguser:ragpassword@postgres:5432/ragdb
+      OLLAMA_BASE_URL: http://ollama:11434
+    ports:
+      - target: 5000
+        published: 5000
+        host_ip: "127.0.0.1"
+    volumes:
+      - pdf_images:/app/static/pdf_images
+      - inbox:/app/inbox
+      - backup:/app/backup
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
+    networks:
+      - backend
+    # Hardening
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+volumes:
+  pgdata:
+  pdf_images:
+  inbox:
+  backup:
+
+networks:
+  backend:
+    driver: bridge
+    internal: false

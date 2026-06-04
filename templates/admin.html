@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ingestão — RAG Docs</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <header class="header">
+      <div class="header-inner">
+        <span class="header-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          RAG Docs
+        </span>
+        <div class="header-actions">
+          <a href="/" class="btn-reset" title="Ir para o chat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            Chat
+          </a>
+          <button id="btn-theme" class="btn-theme" title="Alternar tema" aria-label="Alternar tema escuro/claro">
+            <svg id="icon-dark" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg id="icon-light" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-area">
+
+      <!-- Upload zone -->
+      <section class="admin-card">
+        <h2 class="admin-section-title">Enviar documentos</h2>
+        <p class="admin-section-hint">Formatos aceitos: <strong>PDF</strong>, <strong>TXT</strong>, <strong>URL</strong> <span class="hint-muted">(arquivo .url com uma URL por linha)</span></p>
+
+        <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Área de upload">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p>Arraste arquivos aqui ou <span class="drop-zone-link">clique para selecionar</span></p>
+          <p class="drop-zone-hint">Máximo 50 MB por arquivo</p>
+          <input type="file" id="file-input" class="file-input-hidden" accept=".pdf,.txt,.url" multiple />
+        </div>
+
+        <div id="upload-feedback" class="upload-feedback" aria-live="polite"></div>
+      </section>
+
+      <!-- Status + Queue -->
+      <section class="admin-card admin-grid">
+        <div>
+          <h2 class="admin-section-title">Status</h2>
+          <div id="status-badge" class="badge badge-ready">
+            <span class="badge-dot"></span>
+            <span id="status-text">Pronto</span>
+          </div>
+          <p id="status-current" class="status-current" style="display:none"></p>
+        </div>
+
+        <div>
+          <h2 class="admin-section-title">Na fila <span id="queue-count" class="count-chip">0</span></h2>
+          <ul id="queue-list" class="file-list">
+            <li class="file-list-empty">Nenhum arquivo aguardando</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section class="admin-card">
+        <h2 class="admin-section-title">Histórico de processamento</h2>
+        <ul id="history-list" class="file-list">
+          <li class="file-list-empty">Nenhum arquivo processado ainda</li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>

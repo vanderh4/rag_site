@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.git/
+*.pdf
+static/pdf_images/
+README.md
+# Allow requirements.txt — needed by Dockerfile
+!requirements.txt
